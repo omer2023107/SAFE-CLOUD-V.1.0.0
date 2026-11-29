@@ -1,0 +1,56 @@
+/* SAFE CLOUD — Modular Stylesheet */
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      backdrop-filter: blur(10px);
+    }
+    body.light-theme {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    body.light-theme .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(148, 163, 184, 0.55);
+      color: #0f172a;
+    }
+    body.light-theme header {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #cbd5e1;
+    }
+    body.light-theme .text-white { color: #0f172a !important; }
+    body.light-theme .text-slate-200, body.light-theme .text-slate-300 { color: #334155 !important; }
+    body.light-theme .text-slate-400 { color: #475569 !important; }
+    body.light-theme .bg-slate-900, body.light-theme .bg-slate-900\/90, body.light-theme .bg-slate-950 {
+      background-color: #e2e8f0 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] > summary .chevron-icon { transform: rotate(180deg); }
+    .chevron-icon { transition: transform 0.2s ease; }
+    *, *::before, *::after { box-sizing: border-box; }
+    main, section, .glass-card, form, input, select, textarea { min-width: 0; max-width: 100%; }
+    input, select, textarea { width: 100%; }
+    .glass-card { overflow-wrap: anywhere; }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }

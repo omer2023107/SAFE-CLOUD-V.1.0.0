@@ -1,4 +1,4 @@
-// SAFE CLOUD — RBAC, Safety Valve, Predictive Monitoring, Auth & Router Module
+// SAFE CLOUD — RBAC Matrix, Settings, Predictive Monitor, Auth & Router
       function renderSettingsView() {
         settingsAppSelect.innerHTML = state.apps.map(a =>
           `<option value="${escapeHtml(a.id)}" ${a.id === state.selectedAppId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`
@@ -562,7 +562,9 @@
             rbacSelect.dispatchEvent(new Event('change'));
           }
         }
+        state.auth = { loggedIn: true, user: displayName, provider };
         authUserLabel.textContent = `${displayName} (${provider})`;
+        syncAuthVisibility();
         authUserPill.classList.remove('hidden');
         authUserPill.classList.add('flex');
         btnOpenAuth.classList.add('hidden');
@@ -740,3 +742,30 @@ if (btnResetSession) {
     window.location.reload();
   });
 }
+
+
+
+
+function syncAuthVisibility() {
+  const loggedIn = Boolean(state.auth && state.auth.loggedIn);
+  const role = (state.monitoring && state.monitoring.currentRole) || 'ENTERPRISE_MANAGER';
+  const isManager = loggedIn && role === 'ENTERPRISE_MANAGER';
+
+  const scanLock = document.getElementById('scanner-rbac-locked-msg');
+  const scanCtrl = document.getElementById('scanner-rbac-controls');
+  if (scanLock && scanCtrl) {
+    scanLock.classList.toggle('hidden', loggedIn);
+    scanCtrl.classList.toggle('hidden', !loggedIn);
+  }
+
+  const mgrLock = document.getElementById('rbac-manager-locked-msg');
+  const mgrPanel = document.getElementById('rbac-manager-panel');
+  if (mgrLock && mgrPanel) {
+    mgrLock.classList.toggle('hidden', isManager);
+    mgrPanel.classList.toggle('hidden', !isManager);
+    if (loggedIn && !isManager) {
+      mgrLock.querySelector('span').textContent = 'أنت مسجل بدور غير إداري — التحكم بصلاحيات الأعضاء محصور على القائد أو مدير المؤسسة فقط.';
+    }
+  }
+}
+syncAuthVisibility();

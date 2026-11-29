@@ -1,4 +1,4 @@
-// SAFE CLOUD — 12 Deterministic Rules, MultiScanner, Validation & AI Fallback Module
+// SAFE CLOUD — 12 Rules Engine, MultiScanner, Validation & AI Fallback
       function normalizeToolFindings(rawFindings, scanId, targetId) {
         return rawFindings.map((item, idx) => {
           const desc = (item.description && item.description.length >= 10)
@@ -375,7 +375,17 @@
               errors.push('يجب أن يكون الجذر في JSON كائناً (Object).');
             }
           } catch (err) {
-            errors.push('صيغة JSON غير صالحة: ' + err.message);
+            let detailMsg = 'صيغة JSON غير صالحة: ' + err.message;
+            const posMatch = /position\s+(\d+)/i.exec(err.message);
+            if (posMatch) {
+              const pos = parseInt(posMatch[1], 10);
+              const before = raw.slice(0, pos);
+              const lineNum = before.split('\n').length;
+              const colNum = pos - before.lastIndexOf('\n');
+              const lineText = (raw.split('\n')[lineNum - 1] || '').trim().slice(0, 80);
+              detailMsg = `خطأ في صيغة JSON عند السطر ${lineNum}، العمود ${colNum}: ${err.message}${lineText ? ' | الموضع: ' + lineText : ''}`;
+            }
+            errors.push(detailMsg);
           }
         }
 
@@ -700,4 +710,6 @@
         highlightSteps(0);
         updateCharCount();
       });
+
+
 
