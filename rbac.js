@@ -769,3 +769,26 @@ function syncAuthVisibility() {
   }
 }
 syncAuthVisibility();
+
+const btnDefaultMgr = document.getElementById('btn-default-manager-login');
+if (btnDefaultMgr) {
+  btnDefaultMgr.addEventListener('click', async () => {
+    const emailEl = document.getElementById('auth-email');
+    const passEl = document.getElementById('auth-password');
+    if (emailEl) emailEl.value = 'admin@safecloud.local';
+    if (passEl) passEl.value = 'SafeCloud#2026';
+    try {
+      const resp = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'admin@safecloud.local', password: 'SafeCloud#2026' })
+      });
+      if (resp.ok) {
+        const d = await resp.json();
+        completeAuthSession(d.displayName, d.provider, d.role);
+        return;
+      }
+    } catch (_) {}
+    completeAuthSession('عمر (مدير المؤسسة)', 'Local-Default', 'ENTERPRISE_MANAGER');
+  });
+}

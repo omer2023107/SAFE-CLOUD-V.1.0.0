@@ -713,3 +713,22 @@
 
 
 
+
+const btnLiveHostScan = document.getElementById('btn-live-host-scan');
+if (btnLiveHostScan) {
+  btnLiveHostScan.addEventListener('click', async () => {
+    try {
+      const resp = await fetch('/api/scan-host', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      if (resp.ok) {
+        const res = await resp.json();
+        if (envInput) envInput.value = res.config.environment || 'real-host';
+        if (jsonInput) jsonInput.value = JSON.stringify(res.config, null, 2);
+        updateCharCount();
+        showToast(`تم سحب الإعدادات الحية من (${res.telemetry.os}) — الذاكرة ${res.telemetry.memory_used_pct}%`, 'ok');
+        document.getElementById('btn-run-scan')?.click();
+        return;
+      }
+    } catch (_) {}
+    showToast('شغّل server.py محلياً لتفعيل الفحص المباشر للسيرفر الفعلي.', 'warn');
+  });
+}

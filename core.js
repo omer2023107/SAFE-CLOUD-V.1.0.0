@@ -354,8 +354,8 @@
         viewScanner.classList.toggle('hidden', view !== 'scanner');
         viewSettings.classList.toggle('hidden', view !== 'settings');
 
-        const activeBtn = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer';
-        const idleBtn = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
+        const activeBtn = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer inline-flex items-center gap-1';
+        const idleBtn = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer inline-flex items-center gap-1';
         navHosting.className = view === 'hosting' ? activeBtn : idleBtn;
         navMesh.className = view === 'mesh' ? activeBtn : idleBtn;
         navScanner.className = view === 'scanner' ? activeBtn : idleBtn;
@@ -653,6 +653,7 @@
           }
         };
         state.apps.unshift(newApp);
+        persistServerToLocalDb(newApp);
         state.selectedAppId = newApp.id;
         addAudit('نشر سيرفر مبرمج من الصفر', name);
         renderFleetOverview();
@@ -745,3 +746,36 @@
       };
 
 
+
+
+      async function persistServerToLocalDb(srvObj) {
+        if (!srvObj) return;
+        try {
+          await fetch('/api/servers', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ server: srvObj })
+          });
+        } catch (_) {}
+      }
+
+      async function hydrateServersFromLocalDb() {
+        try {
+          const resp = await fetch('/api/servers');
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (Array.isArray(data.servers) && data.servers.length > 0) {
+            const existingIds = new Set(state.apps.map(a => a.id));
+            data.servers.forEach(s => {
+              if (s && s.id && !existingIds.has(s.id)) {
+                state.apps.unshift(s);
+              }
+            });
+            state.selectedAppId = state.apps[0].id;
+            if (typeof renderFleetOverview === 'function') renderFleetOverview();
+            if (typeof renderApps === 'function') renderApps();
+            if (typeof renderSelectedServer === 'function') renderSelectedServer();
+          }
+        } catch (_) {}
+      }
+      hydrateServersFromLocalDb();
