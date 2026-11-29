@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAFE CLOUD — إنشاء وإعداد الـ Server ولوحة التحكم الشاملة</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      backdrop-filter: blur(10px);
+    }
+    body.light-theme {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    body.light-theme .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(148, 163, 184, 0.55);
+      color: #0f172a;
+    }
+    body.light-theme header {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #cbd5e1;
+    }
+    body.light-theme .text-white { color: #0f172a !important; }
+    body.light-theme .text-slate-200, body.light-theme .text-slate-300 { color: #334155 !important; }
+    body.light-theme .text-slate-400 { color: #475569 !important; }
+    body.light-theme .bg-slate-900, body.light-theme .bg-slate-900\/90, body.light-theme .bg-slate-950 {
+      background-color: #e2e8f0 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] > summary .chevron-icon { transform: rotate(180deg); }
+    .chevron-icon { transition: transform 0.2s ease; }
+    *, *::before, *::after { box-sizing: border-box; }
+    main, section, .glass-card, form, input, select, textarea { min-width: 0; max-width: 100%; }
+    input, select, textarea { width: 100%; }
+    .glass-card { overflow-wrap: anywhere; }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30 backdrop-blur">
+    <div class="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-400 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.7 1.7 3.8-4.2" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">SAFE CLOUD</h1>
+          <p class="text-xs text-slate-400">إنشاء وإعداد الـ Server، بيئة البرمجة السحابية، والأمن السيبراني</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a id="btn-go-report" href="https://safe-cloud-deployzip.vercel.app/report.html" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">التقرير الشامل (Report)</a>
+        <button type="button" id="btn-open-auth" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>تسجيل الدخول</span>
+        </button>
+        <div id="auth-user-pill" class="hidden items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-900 border border-emerald-500/40 text-xs">
+          <span id="auth-user-label" class="text-emerald-300 font-bold"></span>
+          <button type="button" id="btn-logout" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>خروج</button>
+        </div>
+        <a href="https://discord.gg/vect8HJ2qp" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+          Join Discord
+        </a>
+        <details id="collapsible-quick-menu" class="relative">
+          <summary class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 flex items-center gap-1.5 select-none">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <span>القائمة</span>
+            <svg class="w-3 h-3 chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="absolute left-0 mt-2 w-56 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-2 z-50 space-y-1 text-xs">
+            <button type="button" onclick="switchView('hosting'); document.getElementById('collapsible-quick-menu').open=false;" class="w-full text-right px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-200 font-semibold">الاستضافة وإدارة السيرفرات</button>
+            <button type="button" onclick="switchView('mesh'); document.getElementById('collapsible-quick-menu').open=false;" class="w-full text-right px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-200 font-semibold">الشبكة والتكامل (Mesh)</button>
+            <button type="button" onclick="switchView('scanner'); document.getElementById('collapsible-quick-menu').open=false;" class="w-full text-right px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-200 font-semibold">الفحص الأمني الآلي</button>
+            <button type="button" onclick="switchView('settings'); document.getElementById('collapsible-quick-menu').open=false;" class="w-full text-right px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-200 font-semibold">الإعدادات والصلاحيات (RBAC)</button>
+            <a href="report.html" class="block px-3 py-2 rounded-lg hover:bg-slate-800 text-sky-300 font-semibold">التقرير المقارن (10 منصات)</a>
+          </div>
+        </details>
+        <nav class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto" aria-label="أقسام المنصة">
+          <button type="button" id="nav-hosting" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>لوحة التحكم والاستضافة
+          </button>
+          <button type="button" id="nav-mesh" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="10.5" y1="7.5" x2="6.5" y2="16.5"/><line x1="13.5" y1="7.5" x2="17.5" y2="16.5"/><line x1="8" y1="19" x2="16" y2="19"/></svg>الاستضافات الخارجية والمهام
+          </button>
+          <button type="button" id="nav-scanner" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>الفحص الأمني والأولويات
+          </button>
+          <button type="button" id="nav-settings" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>إعدادات الاستضافة والضوابط
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 left-3 right-3 sm:right-auto sm:left-4 z-50 hidden sm:max-w-sm px-4 py-3 rounded-xl border shadow-xl text-sm font-semibold transition-all"></div>
+
+  
+  <!-- Auth Modal: لوحة تسجيل الدخول وإنشاء الحساب -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto space-y-4 border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white">لوحة تسجيل الدخول وإنشاء الحساب</h3>
+          <p class="text-[11px] text-slate-400">الوصول الآمن إلى منصة SAFE CLOUD والتحقق من الهوية</p>
+        </div>
+        <button type="button" id="btn-close-auth" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Tabs: تسجيل الدخول / إنشاء حساب -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-900 border border-slate-800">
+        <button type="button" id="auth-tab-login" class="py-2 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 transition cursor-pointer">تسجيل الدخول</button>
+        <button type="button" id="auth-tab-register" class="py-2 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition cursor-pointer">إنشاء حساب</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="auth-login-form" class="space-y-3">
+        <div>
+          <label for="auth-login-email" class="block text-xs text-slate-300 font-semibold mb-1">البريد الإلكتروني</label>
+          <input id="auth-login-email" type="email" required placeholder="name@company.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 mono" />
+        </div>
+        <div>
+          <label for="auth-login-password" class="block text-xs text-slate-300 font-semibold mb-1">كلمة المرور</label>
+          <input id="auth-login-password" type="password" required placeholder="••••••••" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 mono" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition cursor-pointer">تسجيل الدخول</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="auth-register-form" class="hidden space-y-3">
+        <div>
+          <label for="auth-reg-name" class="block text-xs text-slate-300 font-semibold mb-1">الاسم الكامل</label>
+          <input id="auth-reg-name" type="text" required placeholder="مثال: عمر عادل" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label for="auth-reg-email" class="block text-xs text-slate-300 font-semibold mb-1">البريد الإلكتروني</label>
+          <input id="auth-reg-email" type="email" required placeholder="name@company.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 mono" />
+        </div>
+        <div>
+          <label for="auth-reg-password" class="block text-xs text-slate-300 font-semibold mb-1">كلمة المرور</label>
+          <input id="auth-reg-password" type="password" required minlength="6" placeholder="6 أحرف على الأقل" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 mono" />
+        </div>
+        <div>
+          <label for="auth-reg-role" class="block text-xs text-slate-300 font-semibold mb-1">الدور الوظيفي</label>
+          <select id="auth-reg-role" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-amber-300 font-bold focus:outline-none focus:border-amber-500">
+            <option value="ENTERPRISE_MANAGER">مدير مؤسسة (اعتماد وتفويض)</option>
+            <option value="SECURITY_OFFICER">مسؤول أمن (فحص ورفع طلب)</option>
+            <option value="SECURITY_ANALYST">محلل أمن (مراقبة وتحليل)</option>
+            <option value="CLOUD_ADMIN">مسؤول سحابة (إدارة الموارد)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition cursor-pointer">إنشاء حساب جديد</button>
+      </form>
+
+      <!-- OAuth Providers -->
+      <div class="pt-2 border-t border-slate-800 space-y-2">
+        <p id="auth-oauth-title" class="text-[11px] text-center text-slate-400">أو تسجيل الدخول / إنشاء حساب سريع عبر:</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" id="btn-oauth-github" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 015.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="oauth-btn-label" data-provider="GitHub">الدخول / إنشاء باستخدام GitHub</span>
+          </button>
+          <button type="button" id="btn-oauth-microsoft" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" fill="#F25022"/><rect x="13" y="2" width="9" height="9" fill="#7FBA00"/><rect x="2" y="13" width="9" height="9" fill="#00A4EF"/><rect x="13" y="13" width="9" height="9" fill="#FFB900"/></svg>
+            <span class="oauth-btn-label" data-provider="Microsoft">الدخول / إنشاء باستخدام Microsoft</span>
+          </button>
+          <button type="button" id="btn-oauth-google" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.79 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.7 7.36 9.13 5 12 5z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.17-2 3.71-4.95 3.71-8.7z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09L2.18 7.07C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#34A853" d="M12 23c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.08.72-2.45 1.16-4.22 1.16-2.87 0-5.3-1.94-6.16-4.53l-3.66 2.84C3.99 20.53 7.7 23 12 23z"/></svg>
+            <span class="oauth-btn-label" data-provider="Google">الدخول / إنشاء باستخدام Google</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl p-5 max-w-sm w-full max-h-[90vh] overflow-y-auto space-y-4 border border-rose-500/50">
+      <h3 class="text-base font-extrabold text-rose-400">تأكيد حذف الخادم</h3>
+      <p id="delete-modal-text" class="text-xs text-slate-300 leading-relaxed">هل أنت متأكد من حذف هذا الخادم من بيئة الاختبار؟</p>
+      <div class="flex gap-2 justify-end">
+        <button type="button" id="btn-cancel-delete" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">إلغاء</button>
+        <button type="button" id="btn-confirm-delete" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer">تأكيد الحذف</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+    <!-- Top Architecture & Governance Bar -->
+    <section class="glass-card rounded-2xl p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">بيئة اختبار معزولة</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-[11px] font-semibold">موافقة بشرية قبل أي تعديل</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="rbac-role-select" class="text-[11px] text-slate-400 font-semibold">الهوية والصلاحية (RBAC):</label>
+          <select id="rbac-role-select" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-300 font-bold focus:outline-none focus:border-amber-500">
+            <option value="ENTERPRISE_MANAGER">مدير مؤسسة (اعتماد وتفويض)</option>
+            <option value="SECURITY_OFFICER">مسؤول أمن (فحص ورفع طلب)</option>
+            <option value="SECURITY_ANALYST">محلل أمن (مراقبة وتحليل)</option>
+            <option value="CLOUD_ADMIN">مسؤول سحابة (إدارة الموارد)</option>
+          </select>
+          <span id="rbac-status-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">مخول بالاعتماد</span>
+          <span class="text-xs text-slate-500 hidden md:inline">· شراع 2026</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <div id="step-1" class="p-2.5 rounded-xl border border-slate-700 bg-slate-900/70 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold shrink-0">1</span>
+          <span>إدخال وتحقق JSON Schema</span>
+        </div>
+        <div id="step-2" class="p-2.5 rounded-xl border border-slate-700 bg-slate-900/70 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold shrink-0">2</span>
+          <span>محرك القواعد الثابتة</span>
+        </div>
+        <div id="step-3" class="p-2.5 rounded-xl border border-slate-700 bg-slate-900/70 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold shrink-0">3</span>
+          <span>تحليل المكوّن الذكي والأولويات</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW 1: Server Creation Studio + Control Panel -->
+    <section id="view-hosting" class="space-y-5">
+      <!-- Global Fleet Overview KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass-card rounded-2xl p-3.5">
+          <p class="text-xs text-slate-400">الخوادم النشطة</p>
+          <p id="fleet-online" class="text-lg font-extrabold text-emerald-400 mt-1">0 / 0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <p class="text-xs text-slate-400">قواعد البيانات المتصلة</p>
+          <p id="fleet-dbs" class="text-lg font-extrabold text-sky-400 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <p class="text-xs text-slate-400">استضافات خارجية متصلة</p>
+          <p id="fleet-ext" class="text-lg font-extrabold text-amber-400 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <p class="text-xs text-slate-400">متوسط الأمان العام</p>
+          <p id="fleet-avg-sec" class="text-lg font-extrabold text-white mt-1">0%</p>
+        </div>
+      </div>
+
+      <!-- Continuous Monitoring & Predictive Threat Detection Bar -->
+      <section id="mon-section" class="glass-card rounded-2xl p-4 space-y-3 border border-slate-700/80">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="monitor-pulse-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h2 class="text-sm font-extrabold text-white"><svg class="w-4 h-4 inline-block ml-1.5 -mt-0.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>المراقبة المستمرة 24/7 والتنبؤ الاستباقي بالهجمات</h2>
+            <span id="monitor-status-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">نشطة (كل 4 ثوانٍ)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <select id="mon-scope-select" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1 text-amber-300 font-bold focus:outline-none focus:border-amber-400">
+              <option value="ALL">مراقبة جميع الخوادم</option>
+              <option value="SINGLE">مراقبة الخادم المحدد</option>
+            </select>
+            <button type="button" id="btn-sim-attack" class="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>محاكاة مؤشرات هجوم مبكر</button>
+            <button type="button" id="btn-toggle-monitor" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>إيقاف المراقبة مؤقتاً</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+            <p class="text-slate-400">نبض الفحص المستمر (Heartbeat)</p>
+            <p id="mon-heartbeat" class="mono text-sm font-extrabold text-emerald-300 mt-1">OK · 0 ticks</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+            <p class="text-slate-400">مؤشر التنبؤ بالهجوم (Predictive Risk)</p>
+            <p id="mon-attack-prob" class="text-sm font-extrabold text-amber-300 mt-1">—</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+            <p class="text-slate-400">التهديد المتوقع قبل وقوعه</p>
+            <p id="mon-predicted-vector" class="text-xs font-bold text-sky-300 mt-1">—</p>
+          </div>
+        </div>
+
+        <!-- Safety Valve & AI Agent Authorization Bar -->
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-bold">وكيل المراقبة والتنبؤ الذكي (AI Agent)</span>
+            <span id="safety-valve-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-bold">صمام الأمان: مراقبة وتنبيه فقط (افتراضي)</span>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="toggle-preauth-autofix" type="checkbox" class="accent-amber-500 w-4 h-4" />
+            <span class="text-slate-300 font-semibold">تفويض الوكيل بتطبيق الإعدادات الوقائية المصرح بها (بإذن المسؤول فقط)</span>
+          </label>
+        </div>
+
+        <div id="mon-early-warning" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-extrabold text-rose-300">إنذار مبكر وتنبؤ بتهديد محتمل (قبل وقوع الاختراق):</p>
+            <p id="mon-warning-detail" class="text-rose-100 mt-0.5 break-words"></p>
+          </div>
+          <button type="button" id="btn-mon-review" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>مراجعة واعتماد الوقاية يدوياً</button>
+        </div>
+      </section>
+
+      <div id="studio-section"></div>
+      <!-- إنشاء وإعداد الـ Server (Two Modes: VS Code IDE from Scratch OR Ready Manual Setup) -->
+      <section class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white"><svg class="w-4 h-4 inline-block ml-1.5 -mt-0.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>إنشاء وإعداد الـ Server</h2>
+            <p class="text-xs text-slate-400">اختر بين برمجة السيرفر من الصفر داخل بيئة VS Code المتكاملة أو الإعداد اليدوي السريع.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-mode-ide" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>1. إنشاء وإعداد من الصفر (برمجة السيرفر)
+            </button>
+            <button type="button" id="btn-mode-manual" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>2. سيرفر جاهز وإعداد يدوي
+            </button>
+          </div>
+        </div>
+
+        <!-- MODE 1: VS Code-style 4-Pane Cloud IDE (Collapsible) -->
+        <div id="ide-workspace" class="hidden space-y-3">
+          <!-- IDE Top Control Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-amber-400 ml-2">SAFE CLOUD Studio (VS Code)</span>
+              <button type="button" id="toggle-pane-right" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">طي/إظهار اليمين (الملفات)</button>
+              <button type="button" id="toggle-pane-left" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">طي/إظهار اليسار (AI)</button>
+              <button type="button" id="toggle-pane-bottom" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">طي/إظهار الأسفل (التيرمنل)</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <input id="ide-server-name" type="text" value="custom-coded-server" placeholder="اسم السيرفر" class="mono rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1 text-xs text-white focus:outline-none focus:border-amber-400" />
+              <button type="button" id="btn-ide-scan" class="px-3 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>فحص الكود</button>
+              <button type="button" id="btn-ide-deploy" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>بناء ونشر السيرفر</button>
+            </div>
+          </div>
+
+          <!-- 3-Column Upper IDE Grid (Right: Files/Extensions | Center: Editor | Left: AI Chat) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <!-- RIGHT PANE (in RTL, first column): Files, Tabs & Extensions -->
+            <div id="ide-pane-right" class="lg:col-span-3 rounded-xl bg-slate-950 border border-slate-800 p-3 flex flex-col gap-2.5 text-xs">
+              <div class="flex gap-1 border-b border-slate-800 pb-2">
+                <button type="button" id="ide-rtab-files" class="flex-1 py-1 rounded bg-amber-500 text-slate-950 font-bold cursor-pointer">الملفات</button>
+                <button type="button" id="ide-rtab-ext" class="flex-1 py-1 rounded bg-slate-800 text-slate-300 font-bold cursor-pointer">الإضافات والوحدات</button>
+              </div>
+              <div id="ide-files-tree" class="space-y-1 flex-1 max-h-64 overflow-auto"></div>
+              <div id="ide-ext-list" class="hidden space-y-2 flex-1 max-h-64 overflow-auto"></div>
+            </div>
+
+            <!-- CENTER PANE: Code Editor Workspace -->
+            <div id="ide-pane-center" class="lg:col-span-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col overflow-hidden">
+              <div id="ide-editor-tabs" class="flex flex-wrap gap-1 px-2.5 py-2 bg-slate-900 border-b border-slate-800 text-xs"></div>
+              <textarea id="ide-code-editor" rows="12" class="mono w-full flex-1 bg-slate-950 p-3 text-xs text-amber-100 focus:outline-none leading-relaxed resize-none"></textarea>
+            </div>
+
+            <!-- LEFT PANE (in RTL, third column): AI Chat (Codex, Claude, ChatGPT, Gemini) -->
+            <div id="ide-pane-left" class="lg:col-span-4 rounded-xl bg-slate-950 border border-slate-800 p-3 flex flex-col gap-2.5 text-xs">
+              <div class="space-y-1.5 border-b border-slate-800 pb-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-amber-400">مساعد الذكاء الاصطناعي</span>
+                  <select id="ide-ai-model" class="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-[11px] text-white">
+                    <option value="Gemini">GEMINI</option>
+                    <option value="Claude">CLAUDE</option>
+                    <option value="ChatGPT">CHATGPT</option>
+                    <option value="Codex">CODEX</option>
+                  </select>
+                </div>
+                <select id="ide-ai-role" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-[11px] text-sky-300">
+                  <option value="التخطيط والأتمتة والتنقيح">نماذج التخطيط والأتمتة والتنقيح</option>
+                  <option value="البرمجة الذكية">نماذج البرمجة الذكية</option>
+                  <option value="الفحص والتحليل">نماذج الفحص والتحليل الأمني</option>
+                </select>
+              </div>
+              <div id="ide-ai-chat" class="flex-1 h-44 overflow-auto space-y-2 pr-1"></div>
+              <form id="ide-ai-form" class="flex gap-1.5">
+                <input id="ide-ai-input" type="text" placeholder="اطلب كوداً أو فحصاً أو وحدة..." class="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-white focus:outline-none focus:border-amber-400" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">إرسال</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- BOTTOM PANE: Terminal, Output, Problems, Security Check -->
+          <div id="ide-pane-bottom" class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="ide-btab-term" class="px-2.5 py-1 rounded bg-amber-500 text-slate-950 font-bold cursor-pointer">Terminal</button>
+                <button type="button" id="ide-btab-out" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 font-bold cursor-pointer">Output</button>
+                <button type="button" id="ide-btab-prob" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 font-bold cursor-pointer">Problems (<span id="ide-prob-count">0</span>)</button>
+                <button type="button" id="ide-btab-sec" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 font-bold cursor-pointer">الفحص الأمني</button>
+              </div>
+              <span class="text-[11px] text-slate-400">اكتب أوامر مثل: pip install fastapi أو flutter pub get أو scan</span>
+            </div>
+            <pre id="ide-bottom-log" class="mono text-xs h-32 overflow-auto text-emerald-300 leading-relaxed"></pre>
+            <form id="ide-term-form" class="flex gap-2">
+              <input id="ide-term-input" type="text" placeholder="$ أدخل أمر التيرمنل هنا..." class="mono flex-1 rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 cursor-pointer">تشغيل</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- MODE 2: Ready Server & Manual Configuration (Redirects to Environment Settings) -->
+        <form id="create-app-form" class="space-y-4" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label for="new-app-name" class="block font-semibold text-slate-300 mb-1">اسم السيرفر / المشروع <span class="text-rose-400">*</span></label>
+              <input id="new-app-name" type="text" placeholder="مثال: flutter-cloud-ui" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label for="new-app-service" class="block font-semibold text-slate-300 mb-1">نوع الاستضافة</label>
+              <select id="new-app-service" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:border-amber-400">
+                <option value="Web App">Web App</option>
+                <option value="Flutter App">Flutter App</option>
+                <option value="Bot Service">Telegram/Discord Bot</option>
+                <option value="REST API">REST API</option>
+                <option value="Docker Container">Docker Container</option>
+                <option value="Worker / Cron">Worker / Cron</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-app-runtime" class="block font-semibold text-slate-300 mb-1">لغة البرمجة</label>
+              <select id="new-app-runtime" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:border-amber-400">
+                <option value="Flutter 3.24 (Dart)">Flutter (Dart / Web)</option>
+                <option value="Python 3.13">Python 3.13</option>
+                <option value="Node.js 20">Node.js 20 (JS/TS)</option>
+                <option value="Go 1.23">Go 1.23</option>
+                <option value="PHP 8.3">PHP 8.3 (Laravel)</option>
+                <option value="Java 21">Java 21 (Spring)</option>
+                <option value="C# .NET 8">C# (.NET 8)</option>
+                <option value="Rust 1.82">Rust 1.82</option>
+                <option value="Ruby 3.3">Ruby 3.3</option>
+                <option value="Static HTML/JS">Static Web</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-app-db" class="block font-semibold text-slate-300 mb-1">قاعدة البيانات</label>
+              <select id="new-app-db" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:border-amber-400">
+                <option value="PostgreSQL 16">PostgreSQL 16</option>
+                <option value="MySQL 8">MySQL 8</option>
+                <option value="MongoDB 7">MongoDB 7</option>
+                <option value="Redis 7">Redis 7</option>
+                <option value="SQLite WAL">SQLite (WAL)</option>
+                <option value="MariaDB 11">MariaDB 11</option>
+                <option value="Oracle XE">Oracle XE</option>
+                <option value="Turso (libSQL)">Turso (libSQL)</option>
+                <option value="None">بدون قاعدة</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-app-region" class="block font-semibold text-slate-300 mb-1">منصة الاستضافة</label>
+              <select id="new-app-region" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:border-amber-400">
+                <option value="Pella.app">Pella.app</option>
+                <option value="Tuors Hosting">Tuors Hosting</option>
+                <option value="Workspace Cloud">Workspace Cloud</option>
+                <option value="VirtualBox-Lab-01">VirtualBox-Lab-01</option>
+                <option value="Render-Railway-Node">Render / Railway</option>
+                <option value="Vercel-Edge-Sandbox">Vercel Edge</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-app-mode" class="block font-semibold text-slate-300 mb-1">نوع السيرفر (Offline / Online)</label>
+              <select id="new-app-mode" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                <option value="Online">Online (سحابي متصل)</option>
+                <option value="Offline">Offline (خادم محلي معزول)</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-app-partitions" class="block font-semibold text-slate-300 mb-1">تقسيم الخادم (Partitions)</label>
+              <select id="new-app-partitions" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                <option value="1">1 (خادم موحد)</option>
+                <option value="2">2 (خادمان مقسّمان)</option>
+                <option value="3" selected>3 (3 خوادم مقسّمة)</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-app-ram" class="block font-semibold text-slate-300 mb-1">إعداد الموارد (RAM / CPU)</label>
+              <select id="new-app-ram" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:border-amber-400">
+                <option value="512">512 MB · 0.5 vCPU</option>
+                <option value="1024">1024 MB (1 GB) · 1 vCPU</option>
+                <option value="2048">2048 MB (2 GB) · 2 vCPU</option>
+                <option value="4096">4096 MB (4 GB) · 4 vCPU</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-app-cmd" class="block font-semibold text-slate-300 mb-1">أمر التشغيل</label>
+              <input id="new-app-cmd" type="text" value="python main.py" class="mono w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-amber-200 focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label for="new-app-port" class="block font-semibold text-slate-300 mb-1">المنفذ (Port)</label>
+              <input id="new-app-port" type="number" value="8080" class="mono w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+
+          <!-- Protocols & Keys Selection: API, MCP, CMP, MTP, MLL, SML, MSL -->
+          <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2 text-xs">
+            <p class="font-bold text-amber-300">المفاتيح وبروتوكولات التكامل (API / MCP / CMP / MTP / MLL / SML / MSL):</p>
+            <div class="flex flex-wrap gap-3">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="proto-key" value="API" checked class="accent-amber-500" /><span>API</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="proto-key" value="MCP" checked class="accent-amber-500" /><span>MCP</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="proto-key" value="CMP" class="accent-amber-500" /><span>CMP</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="proto-key" value="MTP" class="accent-amber-500" /><span>MTP</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="proto-key" value="MLL" class="accent-amber-500" /><span>MLL</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="proto-key" value="SML" class="accent-amber-500" /><span>SML</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="proto-key" value="MSL" class="accent-amber-500" /><span>MSL</span></label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs">
+            <div class="flex flex-wrap gap-4">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="new-https" type="checkbox" checked class="accent-amber-500 w-4 h-4" /><span>شهادة HTTPS/TLS</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="new-mfa" type="checkbox" class="accent-amber-500 w-4 h-4" /><span>المصادقة MFA</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="new-ssh-open" type="checkbox" checked class="accent-rose-500 w-4 h-4" /><span>فتح SSH (0.0.0.0/0)</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="new-ids" type="checkbox" checked class="accent-amber-500 w-4 h-4" /><span>مراقبة IDS/IPS</span></label>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+              إنشاء السيرفر والانتقال إلى إعدادات البيئة
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Servers List + Selected Server Control Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Hosted Servers List -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-3 h-fit">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold text-white"><svg class="w-4 h-4 inline-block ml-1.5 -mt-0.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>الخوادم المستضافة</h2>
+              <span id="apps-count-badge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 text-xs font-bold">0</span>
+            </div>
+            <button type="button" id="btn-scan-all-servers" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>فحص جميع الخوادم</button>
+          </div>
+          <div id="apps-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Selected Server Control Panel (Pella-style Complete Dashboard) -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="srv-title" class="text-lg font-extrabold text-white">—</h2>
+                  <span id="srv-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold border">—</span>
+                </div>
+                <p id="srv-meta" class="text-xs text-slate-400 mt-0.5">—</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <button type="button" id="btn-srv-start" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Start</button>
+                <button type="button" id="btn-srv-restart" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Restart</button>
+                <button type="button" id="btn-srv-stop" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop</button>
+                <button type="button" id="btn-srv-settings" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>إعدادات الموارد</button>
+                <select id="srv-scan-mode" class="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-[11px] text-sky-300 font-bold focus:outline-none focus:border-amber-400">
+                  <option value="AUTO_CONTEXT">تلقائي (AUTO)</option>
+                  <option value="FULL_AUDIT">شامل (FULL_AUDIT)</option>
+                  <option value="SELECTIVE:Checkov">Checkov</option>
+                  <option value="SELECTIVE:Trivy">Trivy</option>
+                  <option value="SELECTIVE:Prowler">Prowler</option>
+                  <option value="SELECTIVE:ScoutSuite">ScoutSuite</option>
+                  <option value="SELECTIVE:Steampipe">Steampipe</option>
+                </select>
+                <button type="button" id="btn-srv-scan" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>فحص أمني آلي</button>
+              </div>
+            </div>
+
+            <!-- Live Resource Meters -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <p class="text-[11px] text-slate-400">المعالج (CPU)</p>
+                <p id="srv-cpu" class="text-sm font-extrabold text-white mt-1">0%</p>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+                  <div id="srv-cpu-bar" class="h-full bg-amber-400 transition-all" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <p class="text-[11px] text-slate-400">الذاكرة (RAM)</p>
+                <p id="srv-ram" class="text-sm font-extrabold text-white mt-1">0 / 512 MB</p>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+                  <div id="srv-ram-bar" class="h-full bg-sky-400 transition-all" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <p class="text-[11px] text-slate-400">التخزين (Disk)</p>
+                <p id="srv-disk" class="text-sm font-extrabold text-white mt-1">0.4 / 5 GB</p>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+                  <div id="srv-disk-bar" class="h-full bg-emerald-400 transition-all" style="width: 12%"></div>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <p class="text-[11px] text-slate-400">درجة الأمان</p>
+                <p id="srv-sec-score" class="text-sm font-extrabold text-amber-400 mt-1">—</p>
+                <p id="srv-sec-issues" class="text-[11px] text-slate-400 mt-1">—</p>
+              </div>
+            </div>
+
+            <!-- Pella-style Complete Sub-Tabs -->
+            <div class="flex flex-wrap gap-1.5 border-b border-slate-800 pb-2">
+              <button type="button" id="subtab-console" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>Overview / Console</button>
+              <button type="button" id="subtab-manage" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>Manage (الحزم والأعضاء)</button>
+              <button type="button" id="subtab-files" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Files (الملفات)</button>
+              <button type="button" id="subtab-addons" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Addons (الإضافات)</button>
+              <button type="button" id="subtab-backups" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Backups</button>
+              <button type="button" id="subtab-deploy" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>Deploy (Git/Docker/ZIP)</button>
+              <button type="button" id="subtab-db" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Databases</button>
+              <button type="button" id="subtab-apimcp" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>APIs & MCP</button>
+              <button type="button" id="subtab-env" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Settings & .env</button>
+            </div>
+
+            <!-- Sub-Panel 1: Overview & Console -->
+            <div id="panel-console" class="space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-400">CONSOLE</span>
+                <button type="button" id="btn-copy-console" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
+              </div>
+              <pre id="srv-console-log" class="mono text-xs bg-slate-950 border border-slate-800 rounded-xl p-3.5 h-60 overflow-auto text-emerald-300 leading-relaxed"></pre>
+              <form id="console-cmd-form" class="flex gap-2">
+                <input id="console-cmd-input" type="text" placeholder="أدخل أمراً: scan أو scan --all أو scan --tool Trivy أو status أو db-status أو clear" class="mono flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 cursor-pointer">تنفيذ</button>
+              </form>
+            </div>
+
+            <!-- Sub-Panel 2: Manage -->
+            <div id="panel-manage" class="hidden space-y-4 text-xs">
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-slate-300">PACKAGES (الحزم والمكتبات — رفع وتنزيل)</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <label for="srv-upload-pkg" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">⬆ رفع حزمة</label>
+                    <input id="srv-upload-pkg" type="file" multiple class="hidden" />
+                    <button type="button" id="btn-download-pkgs" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>⬇ تنزيل الحزم</button>
+                  </div>
+                  <form id="add-pkg-form" class="flex flex-wrap gap-1.5 w-full sm:w-auto">
+                    <input id="pkg-name-input" type="text" placeholder="مثال: fastapi>=0.115" class="mono flex-1 sm:flex-none rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1 text-xs text-white focus:outline-none focus:border-amber-400" />
+                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">+ Add</button>
+                  </form>
+                </div>
+                <div id="srv-packages-list" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-300">USAGE (مراقبة المعالج والذاكرة)</span>
+                  <span class="text-[11px] text-slate-400">CPU % / RAM %</span>
+                </div>
+                <div class="relative h-44">
+                  <canvas id="usage-chart"></canvas>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-slate-300">MEMBERS (أعضاء الخادم)</span>
+                  <form id="add-member-form" class="flex gap-1.5">
+                    <input id="member-email-input" type="email" placeholder="البريد الإلكتروني للعضو" class="mono rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1 text-xs text-white focus:outline-none focus:border-amber-400" />
+                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 text-slate-950 font-extrabold cursor-pointer">+ ADD</button>
+                  </form>
+                </div>
+                <div id="srv-members-list" class="space-y-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Sub-Panel 3: File Manager -->
+            <div id="panel-files" class="hidden space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-slate-300">FILE MANAGER (رفع وتنزيل الملفات والحزم)</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <label for="srv-upload-files" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">⬆ رفع ملف / حزمة</label>
+                  <input id="srv-upload-files" type="file" multiple class="hidden" />
+                  <button type="button" id="btn-export-srv-bundle" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>⬇ تصدير حزمة الخادم</button>
+                </div>
+                <form id="add-file-form" class="flex flex-wrap gap-1.5 w-full sm:w-auto">
+                  <input id="new-file-name" type="text" placeholder="اسم ملف أو مجلد (مثل: config.json)" class="mono flex-1 sm:flex-none rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1 text-xs text-white focus:outline-none focus:border-amber-400" />
+                  <button type="submit" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">+ ملف</button>
+                  <button type="button" id="btn-add-folder" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>+ مجلد</button>
+                </form>
+              </div>
+              <div id="srv-files-list" class="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950 overflow-hidden"></div>
+            </div>
+
+            <!-- Sub-Panel 4: Addons -->
+            <div id="panel-addons" class="hidden space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-300">ADDONS (إضافات النظام الجاهزة)</span>
+                <span class="text-slate-400">تُثبت داخل بيئة الحاوية</span>
+              </div>
+              <div id="srv-addons-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Sub-Panel 5: Backups -->
+            <div id="panel-backups" class="hidden space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-slate-300">BACKUPS (النسخ الاحتياطية الفورية والمجدولة)</span>
+                <button type="button" id="btn-create-srv-backup" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>+ إنشاء نسخة احتياطية الآن</button>
+              </div>
+              <div id="srv-backups-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Sub-Panel 6: Deploy -->
+            <div id="panel-deploy" class="hidden space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="dep-source" class="block font-semibold text-slate-300 mb-1">قناة التحديث والتكامل</label>
+                  <select id="dep-source" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    <option value="GitHub Webhook">GitHub Auto-Deploy (Webhook)</option>
+                    <option value="Git CLI Push">Git Push (CLI)</option>
+                    <option value="Docker Registry">Docker Image Pull (Registry)</option>
+                    <option value="VS Code Remote">VS Code Remote Extension / MCP</option>
+                    <option value="Archive Upload">رفع ملف مضغوط محدّث (ZIP/TAR/RAR)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="dep-external" class="block font-semibold text-slate-300 mb-1">ربط منصة استضافة خارجية متزامنة</label>
+                  <select id="dep-external" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    <option value="Pella.app">Pella.app</option>
+                    <option value="Tuors Hosting">Tuors Hosting</option>
+                    <option value="Workspace Cloud">Workspace Cloud</option>
+                    <option value="Render.com">Render.com</option>
+                    <option value="Railway.app">Railway.app</option>
+                    <option value="Vercel">Vercel Edge</option>
+                    <option value="GitHub Pages">GitHub Pages</option>
+                    <option value="Local VirtualBox">Local VirtualBox Lab</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="dep-repo" class="block font-semibold text-slate-300 mb-1">مستودع الكود / صورة Docker</label>
+                  <input id="dep-repo" type="text" class="mono w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label for="dep-branch" class="block font-semibold text-slate-300 mb-1">الفرع / الوسم (Branch / Tag)</label>
+                  <input id="dep-branch" type="text" class="mono w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label for="dep-cmd" class="block font-semibold text-slate-300 mb-1">أمر التشغيل (Start Command)</label>
+                  <input id="dep-cmd" type="text" class="mono w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-amber-200 focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label for="dep-domain" class="block font-semibold text-slate-300 mb-1">النطاق / الرابط التجريبي</label>
+                  <input id="dep-domain" type="text" class="mono w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sky-300 focus:outline-none focus:border-amber-400" />
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-dashed border-slate-700 space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-slate-200">رفع حزمة تحديث مضغوطة (من المشروع الأصلي)</span>
+                  <span class="text-[11px] text-slate-400">يدعم .zip, .tar.gz, .tgz, .rar, .7z</span>
+                </div>
+                <input id="dep-archive-input" type="file" accept=".zip,.tar,.gz,.tgz,.rar,.7z" class="block w-full text-xs text-slate-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30 cursor-pointer" />
+                <p id="dep-archive-info" class="text-[11px] text-slate-400">لم يتم اختيار ملف أرشيف بعد.</p>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-save-deploy" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>حفظ ومزامنة إعادة النشر (Redeploy)</button>
+                <button type="button" id="btn-goto-settings" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 cursor-pointer">إدارة جدار الحماية وIAM</button>
+              </div>
+                          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-sky-500/35 space-y-3 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-extrabold text-sky-300">الربط والاسترداد من بيئات التطوير (VS Code / GitHub / Cursor / Docker)</span>
+                  <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">مزامنة ثنائية الاتجاه</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="dev-env-provider" class="block font-semibold text-slate-300 mb-1">بيئة التطوير المصدرية</label>
+                    <select id="dev-env-provider" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-400">
+                      <option value="VS Code Workspace">VS Code Workspace (Remote / MCP)</option>
+                      <option value="GitHub Repository">GitHub Repository (Main / PR)</option>
+                      <option value="Cursor / Copilot IDE">Cursor / AI Coding IDE</option>
+                      <option value="Docker Registry">Docker Compose / Registry</option>
+                      <option value="Local CLI">Local Terminal (safecloud-cli)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="dev-env-uri" class="block font-semibold text-slate-300 mb-1">مسار المستودع أو مساحة العمل</label>
+                    <input id="dev-env-uri" type="text" value="github.com/omer2023107/safe-cloud-mvp" class="mono w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-400" />
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-dev-pull" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>⬇ استرداد الملفات والحزم من البيئة</button>
+                  <button type="button" id="btn-dev-export-cfg" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>⬆ تصدير إعداد الربط إلى بيئة التطوير</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-Panel 7: Multi-Database Manager -->
+            <div id="panel-db" class="hidden space-y-3.5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="db-engine-select" class="block font-semibold text-slate-300 mb-1">محرك قاعدة البيانات المربوط</label>
+                  <select id="db-engine-select" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    <option value="PostgreSQL 16">PostgreSQL 16</option>
+                    <option value="MySQL 8">MySQL 8</option>
+                    <option value="MongoDB 7">MongoDB 7</option>
+                    <option value="Redis 7">Redis 7</option>
+                    <option value="SQLite WAL">SQLite (WAL Mode)</option>
+                    <option value="MariaDB 11">MariaDB 11</option>
+                    <option value="Oracle XE">Oracle Database XE</option>
+                    <option value="None">بدون قاعدة بيانات</option>
+                  </select>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                  <div>
+                    <p class="font-bold text-white">حالة القاعدة والنسخ</p>
+                    <p id="db-status-text" class="text-emerald-400 mt-0.5">—</p>
+                  </div>
+                  <button type="button" id="btn-db-backup" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>نسخة احتياطية فورية</button>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                <p class="text-[11px] text-slate-400">سلسلة الاتصال المعزولة (Connection URI — مقنّعة أمنياً):</p>
+                <p id="db-uri-text" class="mono text-xs text-amber-200 break-all">—</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p class="font-bold text-slate-200">تشفير الاتصال (SSL/TLS)</p>
+                    <p class="text-[11px] text-slate-400">يمنع نقل البيانات نصياً</p>
+                  </div>
+                  <input id="db-ssl-toggle" type="checkbox" class="accent-emerald-500 w-4 h-4" />
+                </label>
+                <label class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p class="font-bold text-slate-200">منفذ DB مكشوف للعامة</p>
+                    <p class="text-[11px] text-slate-400">يرفع تحذير P1 في الفحص الأمني</p>
+                  </div>
+                  <input id="db-public-toggle" type="checkbox" class="accent-rose-500 w-4 h-4" />
+                </label>
+              </div>
+
+              <button type="button" id="btn-save-db" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>تحديث إعدادات قاعدة البيانات</button>
+            </div>
+
+            <!-- Sub-Panel 8: APIs & MCP / CMP / MTP Keys Manager -->
+            <div id="panel-apimcp" class="hidden space-y-3.5 text-xs">
+              <form id="add-key-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input id="key-label-input" type="text" placeholder="اسم التكامل (مثال: VS Code MCP أو GitHub CI)" class="sm:col-span-5 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+                <select id="key-type-select" class="sm:col-span-3 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:border-amber-400">
+                  <option value="MCP">MCP Token</option>
+                  <option value="API">REST API Key</option>
+                  <option value="CMP">CMP Protocol</option>
+                  <option value="MTP">MTP Protocol</option>
+                  <option value="MLL">MLL Key</option>
+                  <option value="SML">SML Key</option>
+                  <option value="MSL">MSL Key</option>
+                </select>
+                <select id="key-scope-select" class="sm:col-span-2 rounded-xl bg-slate-900 border border-slate-700 px-2 py-2 text-white focus:outline-none focus:border-amber-400">
+                  <option value="Deploy-Sync">Deploy-Sync</option>
+                  <option value="Read-Only">Read-Only</option>
+                  <option value="Full-Admin">Full-Admin</option>
+                </select>
+                <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer">توليد مفتاح</button>
+              </form>
+              <div id="api-keys-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Sub-Panel 9: Pella-style Server Settings & Environment Variables (.env) -->
+            <div id="panel-env" class="hidden space-y-4 text-xs">
+              <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+                <p class="font-bold text-slate-300">SETTINGS (إعدادات الخادم الأساسية)</p>
+                <div>
+                  <label class="block text-slate-400 mb-1">Server ID</label>
+                  <div class="flex gap-2">
+                    <input id="srv-id-field" type="text" readonly class="mono flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-slate-400" />
+                    <button type="button" id="btn-copy-srvid" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="srv-edit-name" class="block text-slate-400 mb-1">Name</label>
+                    <input id="srv-edit-name" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+                  </div>
+                  <div>
+                    <label for="srv-edit-mainfile" class="block text-slate-400 mb-1">Main File</label>
+                    <input id="srv-edit-mainfile" type="text" class="mono w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-amber-200 focus:outline-none focus:border-amber-400" />
+                  </div>
+                </div>
+                <div>
+                  <label for="srv-edit-desc" class="block text-slate-400 mb-1">Description</label>
+                  <input id="srv-edit-desc" type="text" placeholder="وصف مختصر للخدمة" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-save-srv-meta" class="flex-1 py-2 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-extrabold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>SAVE</button>
+                  <button type="button" id="btn-delete-srv" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>DELETE (Danger Zone)</button>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+                <p class="font-bold text-slate-300">ENVIRONMENT VARIABLES (.env — إعدادات البيئة)</p>
+                <form id="add-env-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input id="env-var-key" type="text" placeholder="KEY (مثال: DEBUG)" class="mono sm:col-span-5 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+                  <input id="env-var-val" type="text" placeholder="VALUE (مثال: false)" class="mono sm:col-span-5 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+                  <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">+ Add</button>
+                </form>
+                <div id="env-vars-list" class="space-y-2 text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Unified External Hosting Mesh -->
+    <section id="view-mesh" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white"><svg class="w-4 h-4 inline-block ml-1.5 -mt-0.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="10.5" y1="7.5" x2="6.5" y2="16.5"/><line x1="13.5" y1="7.5" x2="17.5" y2="16.5"/><line x1="8" y1="19" x2="16" y2="19"/></svg>وحدة الاستضافات الخارجية والإضافات المترابطة</h2>
+              <p class="text-xs text-slate-400">تجمع Pella وTuors وWorkspace وDiscord وغيرها في وحدة واحدة متزامنة.</p>
+            </div>
+            <button type="button" id="btn-sync-all-mesh" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer"><svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="10.5" y1="7.5" x2="6.5" y2="16.5"/><line x1="13.5" y1="7.5" x2="17.5" y2="16.5"/><line x1="8" y1="19" x2="16" y2="19"/></svg>مزامنة الكل الآن</button>
+          </div>
+
+          <div id="mesh-nodes-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <form id="add-mesh-form" class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3 text-xs">
+            <p class="font-bold text-amber-300">إضافة استضافة خارجية أو رابط إضافة (Add-on / Discord / Webhook)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="mesh-name" type="text" placeholder="اسم المنصة / الإضافة" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+              <input id="mesh-role" type="text" placeholder="الدور (مثل: Bot / Flutter / Alerts)" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+              <input id="mesh-url" type="text" placeholder="الرابط أو Webhook URL" class="mono rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sky-300 focus:outline-none focus:border-amber-400" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold cursor-pointer">ربط وإضافة للوحدة الموحدة</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white"><svg class="w-4 h-4 inline-block ml-1.5 -mt-0.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>تبادل وتوجيه المهام بين الاستضافات</h2>
+            <p class="text-xs text-slate-400">وزّع المهام تلقائياً بين Pella وTuors وWorkspace وDiscord ضمن نفس المشروع.</p>
+          </div>
+
+          <form id="task-exchange-form" class="space-y-3 text-xs">
+            <div>
+              <label for="task-type" class="block font-semibold text-slate-300 mb-1">نوع المهمة</label>
+              <select id="task-type" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white">
+                <option value="SYNC">توجيه ومزامنة تشغيلية</option>
+                <option value="CSPM_AUDIT">فحص أمني سحابي (CSPM Audit: Prowler + ScoutSuite + Steampipe)</option>
+              </select>
+            </div>
+            <div>
+              <label for="task-title" class="block font-semibold text-slate-300 mb-1">المهمة المطلوب تبادلها</label>
+              <input id="task-title" type="text" placeholder="مثال: بناء واجهة Flutter وإرسال تقرير أمان لـ Discord" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="task-from" class="block font-semibold text-slate-300 mb-1">من عقدة</label>
+                <select id="task-from" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white"></select>
+              </div>
+              <div>
+                <label for="task-to" class="block font-semibold text-slate-300 mb-1">إلى عقدة</label>
+                <select id="task-to" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-white"></select>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer">إرسال وتبادل المهمة</button>
+          </form>
+
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-slate-300">سجل تبادل المهام المباشر:</p>
+            <div id="mesh-tasks-list" class="space-y-2 max-h-72 overflow-auto text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Automated Security Scanner -->
+    <section id="view-scanner" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-white"><svg class="w-4 h-4 inline-block ml-1.5 -mt-0.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>1. نموذج الإدخال والفحص الآلي</h2>
+            <span class="text-xs text-slate-400">بيانات اصطناعية فقط</span>
+          </div>
+
+          <div>
+            <p class="text-xs text-slate-400 mb-2">تحميل سيناريو اختبار جاهز (الورشة 03):</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="btn-preset-normal" class="px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>سيناريو عادي
+              </button>
+              <button type="button" id="btn-preset-edge" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-bold transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>سيناريو حدّي
+              </button>
+              <button type="button" id="btn-preset-fail" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>سيناريو فشل
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-amber-300">ربط الخادم المحلي ومتغيرات البيئة (خطوة سريعة)</p>
+              <button type="button" id="btn-quick-local-fill" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>تعبئة محلية سريعة
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              1) اختر نوع الخادم (Offline للمحلي / Online للسحابي) ← 2) حدد التقسيم ← 3) أدخل JSON أو اضغط «تعبئة محلية سريعة» ثم شغّل الفحص.
+            </p>
+          </div>
+
+          <form id="scan-form" class="space-y-3.5" novalidate>
+            <div>
+              <label for="env-name" class="block text-xs font-semibold text-slate-300 mb-1">
+                اسم البيئة أو التطبيق <span class="text-rose-400">*</span>
+              </label>
+              <input id="env-name" type="text" value="lab-cloud-01" placeholder="مثال: lab-cloud-01" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+
+            <div>
+              <label for="service-type" class="block text-xs font-semibold text-slate-300 mb-1">
+                نطاق الفحص السحابي <span class="text-rose-400">*</span>
+              </label>
+              <select id="service-type" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                <option value="IAM-Firewall">IAM والصلاحيات + جدار الحماية</option>
+                <option value="Cloud-Storage">التخزين السحابي وقواعد البيانات</option>
+                <option value="IDS-IPS-Logs">سجلات كشف التسلل IDS/IPS</option>
+                <option value="Full-Lab-Audit">فحص شامل (البيئة + DB + API/MCP)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="scan-server-mode" class="block text-xs font-semibold text-slate-300 mb-1">
+                  نوع الخادم (Offline / Online) <span class="text-rose-400">*</span>
+                </label>
+                <select id="scan-server-mode" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                  <option value="Online">Online (سحابي متصل)</option>
+                  <option value="Offline">Offline (محلي معزول)</option>
+                </select>
+              </div>
+              <div>
+                <label for="scan-partitions" class="block text-xs font-semibold text-slate-300 mb-1">
+                  تقسيم الموارد (Partitions) <span class="text-rose-400">*</span>
+                </label>
+                <select id="scan-partitions" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                  <option value="1">1 خادم</option>
+                  <option value="2">2 خادمان</option>
+                  <option value="3" selected>3 خوادم مقسّمة</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1 gap-2">
+                <label for="config-json" class="block text-xs font-semibold text-slate-300">
+                  ملف الإعدادات والسجلات (JSON) <span class="text-rose-400">*</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="btn-toggle-json-mask" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-amber-300 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/></svg>إخفاء الملف (خصوصية)
+                  </button>
+                  <span id="char-count" class="text-[11px] text-slate-400">0 / 12000 حرف</span>
+                </div>
+              </div>
+              <textarea id="config-json" rows="9" class="mono w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs text-amber-100 focus:outline-none focus:border-amber-400 leading-relaxed"></textarea>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold text-slate-200">محاكاة تعطل المكوّن الذكي (Fallback)</p>
+                <p class="text-[11px] text-slate-400">يختبر استمرار النظام بالقواعد الثابتة عند فشل التحليل الذكي</p>
+              </div>
+              <label class="inline-flex items-center cursor-pointer">
+                <input id="simulate-ai-fail" type="checkbox" class="sr-only peer" />
+                <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-amber-500 relative transition after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-5"></div>
+              </label>
+            </div>
+
+            <div id="validation-error" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 p-3 text-xs text-rose-200 space-y-1"></div>
+
+            <div class="flex gap-2 pt-1">
+              <button type="submit" id="btn-run-scan" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>تشغيل الفحص والتحليل
+              </button>
+              <button type="button" id="btn-reset" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>مسح
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="lg:col-span-7 space-y-5">
+          <div class="rounded-2xl bg-slate-900/90 border border-amber-500/40 p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">التفويض (RBAC)</span>
+                <span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[11px] font-semibold">وضع محاكاة محلية | يتطلب اعتماد المدير</span>
+                <span id="scanner-approval-counter" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">المعتمد: 0</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="scanner-rbac-quick" aria-label="تبديل الدور السريع" class="rounded-lg bg-slate-800 border border-slate-600 px-2 py-1 text-xs font-bold text-amber-200 focus:outline-none focus:border-amber-400">
+                  <option value="ENTERPRISE_MANAGER">مدير المؤسسة (مخول بالاعتماد)</option>
+                  <option value="SECURITY_OFFICER">مسؤول أمن (رفع طلب فقط)</option>
+                  <option value="SECURITY_ANALYST">محلل أمن (قراءة فقط)</option>
+                  <option value="CLOUD_ADMIN">مسؤول سحابة (إدارة موارد فقط)</option>
+                </select>
+                <a href="#settings" onclick="switchView('settings'); return false;" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white transition">
+                  سجل الصلاحيات
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="glass-card rounded-2xl p-3.5">
+              <p class="text-xs text-slate-400">مؤشر الأمان</p>
+              <p id="kpi-score" class="text-lg font-extrabold text-emerald-400 mt-1">—</p>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5">
+              <p class="text-xs text-slate-400">الخطورة العامة</p>
+              <p id="kpi-risk" class="text-lg font-extrabold text-white mt-1">—</p>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5">
+              <p class="text-xs text-slate-400">نقاط الضعف</p>
+              <p id="kpi-count" class="text-lg font-extrabold text-amber-400 mt-1">0</p>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5">
+              <p class="text-xs text-slate-400">المكوّن الذكي</p>
+              <p id="kpi-ai-status" class="text-sm font-bold text-emerald-400 mt-2">جاهز</p>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5 col-span-2 sm:col-span-1">
+              <p class="text-xs text-slate-400">معتمد يدوياً</p>
+              <p id="kpi-approved" class="text-lg font-extrabold text-sky-400 mt-1">0</p>
+            </div>
+          </div>
+
+          <!-- Section 7 Success Metrics (Scan Time ms & Alert Accuracy Ratio) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="glass-card rounded-2xl p-3">
+              <p class="text-[11px] text-slate-400">زمن الفحص وإنتاج التقرير</p>
+              <p id="kpi-scan-time" class="mono text-sm font-extrabold text-amber-300 mt-1">0.0 ms</p>
+            </div>
+            <div class="glass-card rounded-2xl p-3">
+              <p class="text-[11px] text-slate-400">نسبة التنبيهات (صحيحة / خاطئة)</p>
+              <p id="kpi-alert-ratio" class="text-sm font-extrabold text-emerald-400 mt-1">0 / 0</p>
+            </div>
+            <div class="glass-card rounded-2xl p-3 col-span-2 sm:col-span-1">
+              <p class="text-[11px] text-slate-400">دقة الكشف (البند 7)</p>
+              <p id="kpi-alert-accuracy" class="text-sm font-extrabold text-sky-300 mt-1">100%</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-bold text-white"><svg class="w-4 h-4 inline-block ml-1.5 -mt-0.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>2. محرك الذكاء الاصطناعي الأمني وترتيب الأولويات</h2>
+            <div class="mt-2 rounded-xl bg-gradient-to-l from-amber-500/15 via-sky-500/10 to-slate-900 border border-amber-500/35 p-3 text-xs space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-amber-300">AI Behavioral & Risk Engine — التحليل الذكي النشط</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="switchView('hosting')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer">الاستضافة المرتبطة</button>
+                  <button type="button" onclick="switchView('settings')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px] font-bold cursor-pointer">صلاحيات RBAC</button>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-300">يربط الذكاء الاصطناعي مؤشرات الثغرات وسجلات IDS لتوليد درجة الخطر، تصنيف الأولويات (P1/P2/P3)، واقتراح المعالجة الآمنة دون تنفيذ تلقائي.</p>
+            </div>
+              <span id="ai-mode-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">بانتظار الفحص</span>
+            </div>
+            <p id="ai-summary-text" class="text-sm text-slate-300 leading-relaxed">
+              اختر أحد السيناريوهات أو افحص أحد التطبيقات المستضافة لعرض نقاط الضعف مرتبة حسب الأولوية.
+            </p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-bold text-white"><svg class="w-4 h-4 inline-block ml-1.5 -mt-0.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>3. نقاط الضعف والإعدادات الخاطئة (مرتبة بالأولوية)</h2>
+              <span class="text-xs text-slate-400">P1 حرج ← P2 عالي ← P3 متوسط</span>
+            </div>
+            <div id="executed-tools-bar" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+            <div id="findings-container" class="space-y-2.5">
+              <p class="text-xs text-slate-400 py-4 text-center">لا توجد نتائج فحص حالياً.</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-2">
+                <button type="button" id="tab-json-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>مخرج التقرير (JSON)
+                </button>
+                <button type="button" id="tab-audit-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>سجل الموافقات والأحداث (<span id="audit-count">0</span>)
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="btn-copy-json" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>نسخ JSON
+                </button>
+                <button type="button" id="btn-download-json" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>تحميل ملف JSON
+                </button>
+              </div>
+            </div>
+
+            <pre id="json-output" class="mono text-xs bg-slate-950 border border-slate-800 rounded-xl p-3.5 max-h-64 overflow-auto text-emerald-300">{}</pre>
+            <div id="audit-output" class="hidden space-y-2 max-h-64 overflow-auto text-xs"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Comprehensive Hosting Settings & Security Controls -->
+    <section id="view-settings" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 space-y-4">
+
+          <!-- Accordion 1: General, Language & Theme -->
+          <details class="glass-card rounded-2xl p-5" open>
+            <summary class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">1. إعدادات عامة، اللغة والمظهر</h2>
+                <p class="text-xs text-slate-400">تغيير لغة الواجهة، المظهر الداكن/الفاتح، المنطقة الزمنية، ووضع الخصوصية.</p>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 chevron-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="mt-4 pt-4 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label for="pref-lang" class="block font-semibold text-slate-300 mb-1">اللغة واتجاه الواجهة</label>
+                <select id="pref-lang" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+                  <option value="ar">العربية (RTL)</option>
+                  <option value="en">English (LTR — معاينة الاتجاه)</option>
+                </select>
+              </div>
+              <div>
+                <label for="pref-theme" class="block font-semibold text-slate-300 mb-1">المظهر (Theme)</label>
+                <select id="pref-theme" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+                  <option value="dark">الوضع الداكن (Dark)</option>
+                  <option value="light">الوضع الفاتح (Light)</option>
+                </select>
+              </div>
+              <div>
+                <label for="pref-tz" class="block font-semibold text-slate-300 mb-1">المنطقة الزمنية للتقارير</label>
+                <select id="pref-tz" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+                  <option value="Asia/Riyadh">توقيت مكة المكرمة (UTC+3)</option>
+                  <option value="UTC">التوقيت العالمي (UTC)</option>
+                </select>
+              </div>
+              <label class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between cursor-pointer">
+                <div>
+                  <p class="font-bold text-white">إخفاء ملف JSON افتراضياً</p>
+                  <p class="text-[11px] text-slate-400">حماية الأسرار عند فتح الفاحص</p>
+                </div>
+                <input id="pref-privacy-mask" type="checkbox" class="accent-amber-500 w-4 h-4" />
+              </label>
+            </div>
+          </details>
+
+          <!-- Accordion 2: Enterprise Manager RBAC & Users -->
+          <details class="glass-card rounded-2xl p-5">
+            <summary class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">2. صلاحيات المستخدمين وإدارة المؤسسة (RBAC)</h2>
+                <p class="text-xs text-slate-400">إدارة أعضاء الفريق، مصفوفة الصلاحيات، وسياسات MFA والجلسة.</p>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 chevron-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="mt-4 pt-4 border-t border-slate-800 space-y-4 text-xs">
+              <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-slate-400">
+                      <th class="py-2 px-2">العضو</th>
+                      <th class="py-2 px-2">الدور</th>
+                      <th class="py-2 px-2">الحالة</th>
+                      <th class="py-2 px-2">إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rbac-members-list" class="divide-y divide-slate-800/70"></tbody>
+                </table>
+              </div>
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-bold text-amber-300">مصفوفة صلاحيات الأدوار (تحكم مدير المؤسسة)</p>
+                  <button type="button" onclick="switchView('scanner')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer">عرض سجل التدقيق في الفاحص</button>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-right text-[11px]">
+                    <thead><tr class="text-slate-400 border-b border-slate-800"><th class="py-1.5">الدور</th><th>فحص</th><th>تعديل موارد</th><th>اعتماد إصلاح</th><th>إدارة أعضاء</th></tr></thead>
+                    <tbody id="rbac-matrix-body" class="divide-y divide-slate-800/60">
+                      <tr><td class="py-1.5 font-bold text-emerald-300">مدير المؤسسة</td><td><input type="checkbox" checked disabled class="accent-amber-500"></td><td><input type="checkbox" checked class="accent-amber-500"></td><td><input type="checkbox" checked disabled class="accent-amber-500"></td><td><input type="checkbox" checked disabled class="accent-amber-500"></td></tr>
+                      <tr><td class="py-1.5 font-bold text-amber-300">مسؤول أمن</td><td><input type="checkbox" checked class="accent-amber-500"></td><td><input type="checkbox" class="accent-amber-500"></td><td><input type="checkbox" disabled class="accent-amber-500"></td><td><input type="checkbox" disabled class="accent-amber-500"></td></tr>
+                      <tr><td class="py-1.5 font-bold text-sky-300">محلل أمن</td><td><input type="checkbox" checked class="accent-amber-500"></td><td><input type="checkbox" disabled class="accent-amber-500"></td><td><input type="checkbox" disabled class="accent-amber-500"></td><td><input type="checkbox" disabled class="accent-amber-500"></td></tr>
+                      <tr><td class="py-1.5 font-bold text-indigo-300">مسؤول سحابة</td><td><input type="checkbox" class="accent-amber-500"></td><td><input type="checkbox" checked class="accent-amber-500"></td><td><input type="checkbox" disabled class="accent-amber-500"></td><td><input type="checkbox" disabled class="accent-amber-500"></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between cursor-pointer">
+                  <span class="font-bold text-white">فرض المصادقة الثنائية (MFA) للفريق</span>
+                  <input id="policy-enforce-mfa" type="checkbox" checked class="accent-amber-500 w-4 h-4" />
+                </label>
+                <div>
+                  <label for="policy-session-timeout" class="block font-semibold text-slate-300 mb-1">مهلة الجلسة (دقائق)</label>
+                  <select id="policy-session-timeout" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+                    <option value="15">15 دقيقة (صارم)</option>
+                    <option value="30" selected>30 دقيقة</option>
+                    <option value="60">60 دقيقة</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Accordion 3: Notifications -->
+          <details class="glass-card rounded-2xl p-5">
+            <summary class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">3. الإشعارات والتنبيهات الفورية</h2>
+                <p class="text-xs text-slate-400">ضبط مستوى خطورة التنبيهات وقنوات الإرسال.</p>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 chevron-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="mt-4 pt-4 border-t border-slate-800 space-y-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="notif-level" class="block font-semibold text-slate-300 mb-1">مستوى التنبيه</label>
+                  <select id="notif-level" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+                    <option value="p1">حرجة فقط (P1)</option>
+                    <option value="p1p2" selected>حرجة وعاجلة (P1 + P2)</option>
+                    <option value="all">جميع التنبيهات</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="notif-channel" class="block font-semibold text-slate-300 mb-1">قناة الإرسال</label>
+                  <select id="notif-channel" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+                    <option value="inapp">إشعارات المنصة + Audit Log</option>
+                    <option value="telegram">Telegram Webhook (قريباً)</option>
+                    <option value="email">البريد الإلكتروني (قريباً)</option>
+                  </select>
+                </div>
+              </div>
+              <button type="button" id="btn-save-notif" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer">حفظ إعدادات التنبيهات</button>
+            </div>
+          </details>
+
+          <!-- Accordion 4: Hosting & 12 Security Controls -->
+          <details class="glass-card rounded-2xl p-5" open>
+            <summary class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">4. إعدادات الاستضافة والضوابط الأمنية (12 ضابطاً)</h2>
+                <p class="text-xs text-slate-400">حدود الذاكرة، النطاق، إعادة التشغيل، وجدار الحماية وIAM وDB.</p>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 chevron-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="mt-4 pt-4 border-t border-slate-800 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-300">اختر الخادم المستهدف:</span>
+                <select id="settings-app-select" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400"></select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label for="set-ram-limit" class="block font-semibold text-slate-300 mb-1">حد الذاكرة المخصص (RAM Limit)</label>
+                  <select id="set-ram-limit" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    <option value="512">512 MB (مجاني / تجريبي)</option>
+                    <option value="1024">1024 MB (1 GB)</option>
+                    <option value="2048">2048 MB (2 GB)</option>
+                    <option value="4096">4096 MB (4 GB)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="set-backup-sched" class="block font-semibold text-slate-300 mb-1">جدولة النسخ الاحتياطي التلقائي</label>
+                  <select id="set-backup-sched" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    <option value="daily">يومي (تلقائي مشفر)</option>
+                    <option value="weekly">أسبوعي</option>
+                    <option value="manual">يدوي فقط</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="set-domain" class="block font-semibold text-slate-300 mb-1">النطاق المخصص (Custom Domain)</label>
+                  <input id="set-domain" type="text" class="mono w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sky-300 focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label for="set-port" class="block font-semibold text-slate-300 mb-1">المنفذ (Port)</label>
+                  <input id="set-port" type="number" class="mono w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+                </div>
+              </div>
+              <label class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between cursor-pointer text-xs">
+                <div>
+                  <p class="font-bold text-white">إعادة التشغيل التلقائي عند التعطل (Auto-Restart on Crash)</p>
+                  <p class="text-slate-400">يراقب الخادم ويعيد تشغيله تلقائياً دون المساس بإعدادات الأمان</p>
+                </div>
+                <input id="set-autorestart" type="checkbox" class="accent-amber-500 w-4 h-4" />
+              </label>
+              <div id="settings-controls" class="space-y-3"></div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="button" id="btn-apply-settings" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition cursor-pointer">
+                  حفظ واعتماد التعديلات وإعادة الفحص
+                </button>
+                <button type="button" id="btn-harden-all" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition cursor-pointer">
+                  تطبيق حزمة التحصين القياسية
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <!-- Accordion 5: About & Diagnostics -->
+          <details class="glass-card rounded-2xl p-5">
+            <summary class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">5. حول النظام والتشخيص (About)</h2>
+                <p class="text-xs text-slate-400">معلومات الإصدار، حالة المحاكاة، والتقرير الشامل.</p>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 chevron-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="mt-4 pt-4 border-t border-slate-800 space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400">الإصدار:</span> <strong class="text-white">SAFE CLOUD v1.1</strong></div>
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400">الوضع:</span> <strong class="text-amber-300">محاكاة محلية | 12 ضابطاً</strong></div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <a href="report.html" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">فتح تقرير الـ 10 منصات</a>
+                <button type="button" id="btn-reset-session" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold cursor-pointer">إعادة ضبط الجلسة</button>
+              </div>
+            </div>
+          </details>
+
+        </div>
+
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+          <h2 class="text-base font-bold text-white">معاينة الإعدادات الكاملة (JSON)</h2>
+          <p class="text-xs text-slate-400">تعكس الحالة المباشرة للاستضافة والموارد وقواعد البيانات ومفاتيح التكامل.</p>
+          <pre id="settings-json-preview" class="mono text-xs bg-slate-950 border border-slate-800 rounded-xl p-3.5 max-h-[34rem] overflow-auto text-sky-300">{}</pre>
+        </div>
+      </div>
+    </section>
+</main>
+
+  <script src="js/hosting.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/rbac.js"></script>
+</body>
+</html>
